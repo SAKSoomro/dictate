@@ -1,0 +1,52 @@
+name: Release Windows Installer
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Download bundled TinyASR models
+        shell: pwsh
+        run: ./scripts/fetch-models.ps1
+
+      - name: Run tests
+        shell: pwsh
+        run: cargo test
+
+      - name: Build release binary
+        shell: pwsh
+        run: cargo build --release
+
+      - name: Build Windows installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF_NAME -match '^v(.+)$') { $Matches[1] } else { '0.1.0' }
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" "installer\dictate.iss"
+          Copy-Item "target\release\dictate.exe" "dist\dictate-$version-windows-x64-portable.exe"
+
+      - name: Upload release assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/Dictate-Setup-*.exe
+            dist/dictate-*-windows-x64-portable.exe

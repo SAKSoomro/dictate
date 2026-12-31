@@ -1,0 +1,33 @@
+[package]
+name = "dictate"
+version = "0.1.0"
+edition = "2024"
+description = "Fast local Windows desktop dictation powered by Rune and Telegram TinyASR"
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "0fe0c2272b7d25f808baeb7409f02b2cfe317e42" }
+tinyasr = "0.1.0"
+cpal = "0.15"
+flate2 = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = "2"
+
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "0.6"
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

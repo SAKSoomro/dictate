@@ -1,0 +1,5 @@
+/target/
+/dist/
+/assets/models/*.gz
+/assets/models/*.part
+*.png
